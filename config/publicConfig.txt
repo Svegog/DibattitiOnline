@@ -1,0 +1,11 @@
+Versione visionabile per correzzione:
+
+<?php
+define('DB_HOST', 'localhost');
+define('DB_USER', 'root');
+define('DB_PASS', '');
+define('DB_NAME', 'dibattiti');
+
+define('OPENROUTER_API_KEY', 'CHIAVE');
+define('OPENROUTER_URL', 'https://openrouter.ai/api/v1/chat/completions');
+define('OPENROUTER_MODEL', 'MODELLO');
