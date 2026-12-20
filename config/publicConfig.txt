@@ -1,4 +1,4 @@
-Versione visionabile per correzzione:
+Versione visionabile per correzione:
 
 <?php
 define('DB_HOST', 'localhost');
