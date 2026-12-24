@@ -1,6 +1,5 @@
 import { router } from './router.js';
 import { auth, ripristinaSessione, logout } from './auth.js';
-import { Sidebar } from './components/Sidebar.js';
 
 try {
     await ripristinaSessione();
