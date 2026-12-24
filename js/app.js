@@ -9,7 +9,6 @@ try {
 }
 
 const app = Vue.createApp({
-    components: { Sidebar },
     data() {
         return {
             auth,
