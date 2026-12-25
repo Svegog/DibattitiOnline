@@ -31,6 +31,15 @@ export const Home = {
             this.caricamento = false;
         }
     },
+    methods: {
+        scroll(name) {
+            const section = this.$refs[name];
+            section.scrollIntoView({behavior: 'smooth'});
+            const title = section.querySelector('h2');
+            title.tabIndex = -1;
+            title.focus({preventScroll: true});
+        }
+    },
     template: `
         <h1>Porta la tua tesi in aula.</h1>
         <p>Dibattiti dal vivo tra studenti. Scegli un tema, scegli da che parte stare.</p>
@@ -38,10 +47,10 @@ export const Home = {
             <router-link to="/dibattiti">Iscriviti ad un dibattito</router-link>
             <router-link to="/crea">Organizza un dibattito</router-link>
             <nav aria-label="In questa pagina">
-                <button type="button" @click="scorri('come')">
+                <button type="button" @click="scroll('come')">
                     Come partecipare
                 </button>
-                <button type="button" @click="scorri('regole')">
+                <button type="button" @click="scroll('regole')">
                     Regole
                 </button>
             </nav>
