@@ -7,7 +7,7 @@ class CourseRepository {
     }
 
     public function getAll() {
-        $result = $this->db->query('SELECT nomecorso FROM corso ORDER BY nomecorso');
+        $result = $this->db->query('SELECT idcorso, nomecorso FROM corso ORDER BY nomecorso');
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 }

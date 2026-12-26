@@ -7,7 +7,7 @@ class VenueRepository {
     }
 
     public function getAll() {
-        $result = $this->db->query('SELECT nomesede FROM sede ORDER BY nomesede');
+        $result = $this->db->query('SELECT idsede, nomesede FROM sede ORDER BY nomesede');
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 }
