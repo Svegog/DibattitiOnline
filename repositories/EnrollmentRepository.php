@@ -15,21 +15,21 @@ class EnrollmentRepository {
     }
 
     public function countBySide($idDibattito) {
-        $query = $this->db->prepare('SELECT * 
-            FROM dibattito D, iscrizione I
-            WHERE D.iddibattito = I.dibattito
-            AND D.iddibattito = ?
-            GROUP BY I.schieramento');
+        $query = $this->db->prepare('SELECT schieramento, COUNT(schieramento) AS numeroPerSchieramento 
+            FROM iscrizione 
+            WHERE dibattito = ?
+            GROUP BY schieramento');
         $query->bind_param('i', $idDibattito);
         $query->execute();
         $result = $query->get_result();
         $pro = 0;
         $contro = 0;
         while ($riga = $result->fetch_assoc()) {
-            if ($riga['schieramento'] == 'pro') {
-                $pro++;
+            $check = $riga['schieramento'];
+            if ($check == 'pro') {
+                $pro = $riga['numeroPerSchieramento'];
             } else {
-                $contro++;
+                $contro = $riga['numeroPerSchieramento'];
             }
         }
         return array('pro' => $pro, 'contro' => $contro);
@@ -40,6 +40,6 @@ class EnrollmentRepository {
     }
 
     public function delete($idDibattito, $idUtente) {
-        // TODO, NON REALE DELETE, impostiamo solo il flag a "cancellato"
+        // TODO, DELETE REALE
     }
 }
