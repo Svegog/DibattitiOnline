@@ -22,7 +22,7 @@ export function jsonOptions(method, dati) {
 
 // "2026-12-18T17:30:00" -> "venerdì 18 dicembre 2026, 17:30"
 export function formattaData(dataISO) {
-    const d = new Date(dataISO); // Il replace serve per convertire la data dal formato di mySql a ISO
+    const d = new Date(dataISO);
     return d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
         + ', ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
 }
