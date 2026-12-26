@@ -7,12 +7,10 @@ export async function ripristinaSessione() {
 }
 
 export async function login(username, password) {
-    /* TODO */
     auth.utente = await richiestaAPI('login', jsonOptions('POST', {username, password}));
 }
 
 export async function logout() {
-    /* TODO */
     await richiestaAPI('logout', {method: 'POST'});
     auth.utente = null;
 }
