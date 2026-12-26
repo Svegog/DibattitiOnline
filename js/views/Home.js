@@ -61,7 +61,7 @@ export const Home = {
             <p v-if="caricamento" class="stato" role="status">Caricamento dibattiti...</p>
             <p v-else-if="errore" class="errore-caricamento" role="alert">{{ errore }}</p>
             <p v-else-if="!dibattiti.length" class="stato" role="status">Nessun dibattito disponibile</p>
-            <lista-dibattiti v-else :dibattiti="dibattiti"/> 
+            <lista-dibattiti v-else :dibattiti="dibattiti" ridotta/> 
             <router-link to="/dibattiti">Tutti i dibattiti</router-link>
         </section>
 
