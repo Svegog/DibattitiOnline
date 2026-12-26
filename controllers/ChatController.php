@@ -27,6 +27,32 @@ class ChatController {
         );
     }
 
+    private function callOpenRouter($messaggi) {
+        $curl = curl_init(OPENROUTER_URL);
+
+        curl_setopt($curl, CURLOPT_POST, true);
+        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($curl, CURLOPT_TIMEOUT, 10);
+        curl_setopt($curl, CURLOPT_HTTPHEADER, [
+            'Authorization: Bearer ' . OPENROUTER_API_KEY,
+            'Content-Type: application/json'
+        ]);
+        curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode([
+            'model'    => OPENROUTER_MODEL,
+            'messages' => $messaggi
+        ]));
+
+        $risposta = curl_exec($curl);
+        $codice = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
+        if ($risposta === false || $codice !== 200) {
+            return null;
+        }
+
+        $json = json_decode($risposta, true);
+        return $json['choices'][0]['message']['content'] ?? null;
+    } // realizzata con ricerca online e aiuto AI
+
     public function sendMessage() {
         ResponseHelper::error('Non implementato', 501);
     }

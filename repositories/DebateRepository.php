@@ -23,7 +23,7 @@ class DebateRepository {
                 JOIN utente u ON d.organizzatore = u.idutente
                 LEFT JOIN dibattito_ha_corso dc ON d.iddibattito = dc.dibattito
                 LEFT JOIN corso c ON dc.corso = c.idcorso";
-    }
+    } // aiuto AI per query complessa
 
     private function groupSql() {
         return ' GROUP BY d.iddibattito, d.titolodibattito, d.descrizionedibattito, d.temadibattito,
