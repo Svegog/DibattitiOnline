@@ -43,7 +43,7 @@ class UserRepository {
             'UPDATE utente
             SET ruolo = ?
             WHERE idutente = ?');
-        $query->bind_param('ii', $data, $id);
+        $query->bind_param('si', $data['ruolo'], $id);
         $query->execute();
     }
 }
