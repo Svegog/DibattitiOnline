@@ -36,10 +36,16 @@ class EnrollmentRepository {
     }
 
     public function create($idDibattito, $idUtente, $schieramento) {
-        // TODO
+        $query = $this->db->prepare('INSERT INTO iscrizione (dibattito, utente, schieramento)
+            VALUES (?, ?, ?)');
+        $query->bind_param('iis', $idDibattito, $idUtente, $schieramento);
+        $query->execute();
+        // aggiungere qualcosa? magari affect_rows? da vedere
     }
 
     public function delete($idDibattito, $idUtente) {
-        // TODO, DELETE REALE
+        $query = $this->db->prepare('DELETE FROM iscrizione WHERE dibattito = ? AND utente = ?');
+        $query->bind_param('ii', $idDibattito, $idUtente);
+        $query->execute();
     }
 }
