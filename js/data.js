@@ -20,14 +20,14 @@ export function jsonOptions(method, dati) {
     };
 }
 
-// "2026-12-18 17:30:00" -> "venerdì 18 dicembre 2026, 17:30"
+// "2026-12-18T17:30:00" -> "venerdì 18 dicembre 2026, 17:30"
 export function formattaData(dataISO) {
     const d = new Date(dataISO); // Il replace serve per convertire la data dal formato di mySql a ISO
     return d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
         + ', ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
 }
 
-// MODIFICA: adapter dalle colonne del DB ai campi usati dalle viste.
+// Adapter dalle colonne del DB ai campi usati dalle viste.
 // Campi che le viste e SchedaDibattito si aspettano:
 //   id, titolo, descrizione, tema,
 //   dataISO         stringa "AAAA-MM-GGTHH:MM:SS" (datadibattito)
@@ -54,4 +54,20 @@ export function adattaDibattito(d) {
         stato: d.statodibattito,
         organizzatore: d.organizzatore
     };
+}
+
+
+export async function caricaDibattiti() {
+    return (await richiestaAPI('dibattiti')).map(adattaDibattito);
+}
+
+export async function caricaDibattito(id) {
+    try {
+        return adattaDibattito(await richiestaAPI('dibattiti/' + id));
+    } catch (e) {
+        if (e.status === 404) {
+            return null;
+        }
+        throw e;
+    }
 }
