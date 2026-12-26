@@ -18,6 +18,15 @@ class ChatController {
         ResponseHelper::error('Non implementato', 501);
     }
 
+    private function systemPrompt($tema, $posizione) {
+        $sostituzione = $posizione == 'favore' ? "a favore" : "contro";
+        return str_replace(
+            ["{tema}", "{posizione}"],
+            [$tema, $sostituzione],
+            CHAT_SYSTEM_PROMPT
+        );
+    }
+
     public function sendMessage() {
         ResponseHelper::error('Non implementato', 501);
     }
