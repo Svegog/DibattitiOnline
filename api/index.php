@@ -11,3 +11,17 @@ foreach (["helpers", "repositories", "controllers"] as $direc) {
         require_once $file;
     }
 }
+
+try {
+    require_once __DIR__ . '/../config/database.php';
+
+} catch (mysqli_sql_exception $e) {
+    // Gli errori di vincolo sono tipicamente dovuti a ID autore/categoria inesistenti.
+    if (in_array($e->getCode(), array(1452, 1062), true)) {
+        ResponseHelper::error('Riferimento a una sede, un corso o un dibattito non valido', 400);
+    } else {
+        ResponseHelper::error('Errore del database: ' . $e->getMessage(), 500);  // errore specifico da togliere in produzione
+    }
+} catch (Throwable $e) {
+    ResponseHelper::error('Errore interno del server: ' . $e->getMessage(), 500);
+}
