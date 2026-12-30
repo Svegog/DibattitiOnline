@@ -7,15 +7,30 @@ class ChatController {
     }
 
     public function show() {
-        ResponseHelper::error('Non implementato', 501);
+        if (!isset($_SESSION["utente"])) {
+            ResponseHelper::error('Devi effettuare il login', 401);
+            return;
+        }
+        ResponseHelper::json($_SESSION['chat'] ?? null);
     }
 
     public function store() {
-        ResponseHelper::error('Non implementato', 501);
+        if (!isset($_SESSION["utente"])) {
+            ResponseHelper::error('Devi effettuare il login', 401);
+            return;
+        }
+        
+        $data = json_decode(file_get_contents('php://input'), true);
+        ResponseHelper::json($_SESSION['chat'], 201);
     }
 
     public function destroy() {
-        ResponseHelper::error('Non implementato', 501);
+        if (!isset($_SESSION["utente"])) {
+            ResponseHelper::error('Devi effettuare il login', 401);
+            return;
+        }
+        unset($_SESSION['chat']);
+        http_response_code(204);
     }
 
     private function systemPrompt($tema, $posizione) {
