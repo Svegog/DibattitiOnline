@@ -11,10 +11,6 @@ class UserController {
             return;
         }
         $data = $this->repository->getAll();
-        if ($data === null) {
-            ResponseHelper::error('Utenti non disponibili', 404);
-            return;
-        }
         ResponseHelper::json($data, 200);
     }
 

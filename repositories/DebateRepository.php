@@ -73,15 +73,6 @@ class DebateRepository {
         return array('organizzati' => $organizzati, 'iscrizioni' => $iscrizioni);
     }
 
-    public function exists($id) {
-        $query = $this->db->prepare('SELECT iddibattito FROM dibattito WHERE iddibattito = ?');
-        $query->bind_param('i', $id);
-        $query->execute();
-        $exists = $query->get_result()->fetch_assoc() !== null;
-        $query->close();
-        return $exists;
-    }
-
     private function replaceCourses($id, $corsi) {
         $query = $this->db->prepare('DELETE FROM dibattito_ha_corso WHERE dibattito = ?');
         $query->bind_param('i', $id);

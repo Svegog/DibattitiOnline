@@ -20,7 +20,8 @@ class DebateController {
         if ($dibattito === null || $dibattito['statodibattito'] === 'cancellato') {
             ResponseHelper::error('Dibattito non disponibile', 404);
             return;
-        } else if (
+        } 
+        if (
             in_array($dibattito['statodibattito'], ['in_attesa', 'rifiutato']) && 
             $idUtente !== $dibattito['idorganizzatore'] &&
             $ruolo !== 'admin') {
@@ -64,7 +65,8 @@ class DebateController {
         if ($dibattito === null) {
             ResponseHelper::error('Dibattito non esistente', 404);
             return;
-        } else if ($dibattito['statodibattito'] !== 'in_attesa') {
+        } 
+        if ($dibattito['statodibattito'] !== 'in_attesa') {
             ResponseHelper::error('Dibattito già valutato', 409);
             return;
         }
@@ -139,14 +141,16 @@ class DebateController {
             return;
         }
 
-        $oldData = $this->repository->getById($id);
-        if ($oldData === null) {
+        $dibattito = $this->repository->getById($id);
+        if ($dibattito === null) {
             ResponseHelper::error('Dibattito non trovato', 404);
             return;
-        } else if ($_SESSION['utente']['idutente'] !== $oldData['idorganizzatore']) {
+        }
+        if ($_SESSION['utente']['idutente'] !== $dibattito['idorganizzatore']) {
             ResponseHelper::error('Utente non autorizzato', 403);
             return;
-        } else if (in_array($oldData['statodibattito'], ['aperto', 'completo', 'concluso', 'cancellato'])) {
+        }
+        if (in_array($dibattito['statodibattito'], ['aperto', 'completo', 'concluso', 'cancellato'])) {
             ResponseHelper::error('Dibattito non aggiornabile', 409);
             return;
         }
@@ -160,9 +164,9 @@ class DebateController {
             ResponseHelper::error('Valori inseriti dopo modifica non validi', 400);
             return;
         }
-        $oldData['titolodibattito'] = trim($titolo);
-        $oldData['descrizionedibattito'] = trim($descrizione);
-        $this->repository->update($id, $oldData);
+        $dibattito['titolodibattito'] = trim($titolo);
+        $dibattito['descrizionedibattito'] = trim($descrizione);
+        $this->repository->update($id, $dibattito);
         http_response_code(204);
     }
 

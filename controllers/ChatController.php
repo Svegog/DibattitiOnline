@@ -43,22 +43,22 @@ class ChatController {
                 ResponseHelper::error('Spazi inattesi nel tema', 400);
                 return;
             }
-        } else if ($dibattito !== null) {
+        } else {
             if (!is_int($dibattito)) {
                 ResponseHelper::error('Dibattito non è un numero intero', 400);
                 return;
             }
-            $utente = $_SESSION['utente']['idutente'];
-            $value = $this->debates->getById($dibattito, $utente);
-            if ($value === null) {
+            $idUtente = $_SESSION['idUtente']['idutente'];
+            $datiDibattito = $this->debates->getById($dibattito, $idUtente);
+            if ($datiDibattito === null) {
                 ResponseHelper::error('Dibattito non presente', 404);
                 return;
             }
-            if ($value['schieramento'] === null && $value['idorganizzatore'] !== $utente) {
+            if ($datiDibattito['schieramento'] === null && $datiDibattito['idorganizzatore'] !== $idUtente) {
                 ResponseHelper::error('Utente non iscritto al dibattito o non proprietario', 403);
                 return;
             }
-            $tema = $value['titolodibattito'];
+            $tema = $datiDibattito['titolodibattito'];
         }
         $_SESSION['chat'] = [
             'tema' => $tema,
@@ -127,10 +127,10 @@ class ChatController {
             return;
         }
         $testo = trim($testo);
-        $chat = $_SESSION['chat'] ?? null;
+        $chat = $_SESSION['chat'];
         $domanda = [['role' => 'system', 'content' => $this->systemPrompt($chat['tema'], $chat['posizione'])]];
-        foreach ($chat['messaggi'] as $mes) {
-            $domanda[] = ['role' => $mes['ruolo'], 'content' => $mes['testo']];
+        foreach ($chat['messaggi'] as $messaggio) {
+            $domanda[] = ['role' => $messaggio['ruolo'], 'content' => $messaggio['testo']];
         }
         $domanda[] = ['role' => 'user', 'content' => $testo];
         $risposta = $this->callOpenRouter($domanda);

@@ -14,16 +14,15 @@ class AuthController {
             ResponseHelper::error("Credenziali non valide", 400);
             return;
         }
-        $user = $this->repository->authenticate($data["email"], $data["password"]);
-        if (!$user) {
+        $utente = $this->repository->authenticate($data["email"], $data["password"]);
+        if (!$utente) {
             ResponseHelper::error("Credenziali non valide", 401);
             return;
         }
         
         session_regenerate_id(true);
-        $_SESSION["utente"] = $user;
-        ResponseHelper::json($user);
-        return;
+        $_SESSION["utente"] = $utente;
+        ResponseHelper::json($utente, 200);
     }
 
     public function session() {
