@@ -1,4 +1,5 @@
 import { ListaDibattiti } from "../components/ListaDibattiti.js";
+import { caricaDibattiti } from "../data.js";
 
 export const Home = {
     components: { ListaDibattiti },
@@ -24,9 +25,9 @@ export const Home = {
     },
     async mounted() {
         try {
-            this.dibattiti = await ultimiDibattiti(3);
+            this.dibattiti = await caricaDibattiti();
         } catch (e) {
-            this.errore = "Impossibile caricare gli ultimi dibattiti";
+            this.errore = "Impossibile caricare i dibattiti";
         } finally {
             this.caricamento = false;
         }
@@ -38,6 +39,11 @@ export const Home = {
             const title = section.querySelector('h2');
             title.tabIndex = -1;
             title.focus({preventScroll: true});
+        }
+    },
+    computed: {
+        prossimiDibattiti() {
+            return this.dibattiti.filter(d => d.stato === 'aperto').slice(0, 3);
         }
     },
     template: `
@@ -57,11 +63,11 @@ export const Home = {
         </section>
 
         <section>
-            <h2>Calendario</h2>
+            <h2>Prossimi dibattiti disponibili</h2>
             <p v-if="caricamento" class="stato" role="status">Caricamento dibattiti...</p>
             <p v-else-if="errore" class="errore-caricamento" role="alert">{{ errore }}</p>
-            <p v-else-if="!dibattiti.length" class="stato" role="status">Nessun dibattito disponibile</p>
-            <lista-dibattiti v-else :dibattiti="dibattiti" ridotta/> 
+            <p v-else-if="!prossimiDibattiti.length" class="stato" role="status">Nessun dibattito aperto al momento</p>
+            <lista-dibattiti v-else :dibattiti="prossimiDibattiti" ridotta/> 
             <router-link to="/dibattiti">Tutti i dibattiti</router-link>
         </section>
 
