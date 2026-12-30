@@ -10,6 +10,48 @@ class EnrollmentController {
         if (!AccessHelper::requireLogin()) {
             return;
         }
+        
+        $data = json_decode(file_get_contents('php://input'), true);
+        $schieramento = $data['schieramento'] ?? null;
+        if (!in_array($schieramento, ['pro', 'contro'], true)) {
+            ResponseHelper::error('Valore di schieramento non valido', 400);
+            return;
+        }
+        
+        $utente = $_SESSION['utente']['idutente'];
+        $corso = $_SESSION['utente']['corso'];
+
+        $dataCourse = $this->repository->getUsefulData($idDibattito);
+        if ($dataCourse === null) {
+            ResponseHelper::error('Dibattito non esistente', 404);
+            return;
+        }
+        if ($this->repository->exists($idDibattito, $utente)) {
+            ResponseHelper::error('Utente già iscritto al dibattito', 403);
+            return;
+        }
+        if ($dataCourse['statodibattito'] !== 'aperto') {
+            ResponseHelper::error('Dibattito non accessibile', 409);
+            return;
+        }
+
+        $iscrizioni = $this->repository->countBySide($idDibattito);
+        if ($iscrizioni[$schieramento] >= $dataCourse['postidibattito']/2) {
+            ResponseHelper::error('Posti non disponibili per lo schieramento scelto', 409);
+            return;
+        } else if ($dataCourse['tipodibattito'] === 'specifico') {
+            if ($corso === null || !$this->repository->isCourseAllowed($idDibattito, $corso)) {
+                ResponseHelper::error('Corso di laurea non ammesso al dibattito o non inserito', 409);
+                return;
+            }
+        }
+        $this->repository->create($idDibattito, $utente, $schieramento);
+        ResponseHelper::json([
+            'dibattito' => $idDibattito,
+            'utente' => $utente,
+            'schieramento' => $schieramento
+        ], 201);
+
     }
 
     public function destroy($idDibattito) {

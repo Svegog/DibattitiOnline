@@ -48,4 +48,24 @@ class EnrollmentRepository {
         $query->bind_param('ii', $idDibattito, $idUtente);
         $query->execute();
     }
+
+    public function getUsefulData($idDibattito) {
+        $query = $this->db->prepare('SELECT tipodibattito, postidibattito, statodibattito 
+            FROM dibattito 
+            WHERE iddibattito = ?'
+        );
+        $query->bind_param('i', $idDibattito);
+        $query->execute();
+        return $query->get_result()->fetch_assoc();
+    }
+
+    public function isCourseAllowed($idDibattito, $idCorso) {
+        $query = $this->db->prepare('SELECT 1 FROM dibattito_ha_corso
+            WHERE dibattito = ? AND corso = ?'
+        );
+        $query->bind_param('ii', $idDibattito, $idCorso);
+        $query->execute();
+        $result = $query->get_result()->fetch_assoc();
+        return !empty($result);
+    }
 }
