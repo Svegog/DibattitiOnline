@@ -29,4 +29,13 @@ class DebateController {
         }
         ResponseHelper::json($dibattito, 200);
     }
+
+    public function mine() {
+        if (!AccessHelper::requireLogin()) {
+            return;
+        }
+        $idUtente = $_SESSION['utente']['idutente'];
+        $dibattiti = $this->repository->getByUser($idUtente);
+        ResponseHelper::json($dibattiti, 200);
+    }
 }
