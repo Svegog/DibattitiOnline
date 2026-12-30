@@ -38,4 +38,13 @@ class DebateController {
         $dibattiti = $this->repository->getByUser($idUtente);
         ResponseHelper::json($dibattiti, 200);
     }
+
+    public function pending() {
+        if (!AccessHelper::requireRole(['admin'])) {
+            return;
+        }
+        $idUtente = $_SESSION['utente']['idutente'];
+        $dibattiti = $this->repository->getAll(['in_attesa'], $idUtente); 
+        ResponseHelper::json($dibattiti, 200);
+    }
 }
