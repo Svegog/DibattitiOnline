@@ -9,24 +9,25 @@ class DebateController {
     public function index() {
         $stati = ['aperto', 'completo', 'concluso'];
         $idUtente = $_SESSION['utente']['idutente'] ?? 0; // o utente loggato o utente guest
-        $dibattiti = $this->repository->getAll($stati, $idUtente); 
+        $dibattiti = $this->repository->getAll($stati, $idUtente);
         ResponseHelper::json($dibattiti, 200);
     }
 
     public function show($id) {
-        $idUtente = $_SESSION['utente']['idutente'] ?? 0;   
+        $idUtente = $_SESSION['utente']['idutente'] ?? 0;
         $dibattito = $this->repository->getById($id, $idUtente);
         $ruolo = $_SESSION['utente']['ruolo'] ?? null;
         if ($dibattito === null || $dibattito['statodibattito'] === 'cancellato') {
             ResponseHelper::error('Dibattito non disponibile', 404);
             return;
-        } 
+        }
         if (
-            in_array($dibattito['statodibattito'], ['in_attesa', 'rifiutato']) && 
+            in_array($dibattito['statodibattito'], ['in_attesa', 'rifiutato']) &&
             $idUtente !== $dibattito['idorganizzatore'] &&
-            $ruolo !== 'admin') {
-                ResponseHelper::error('Dibattito non disponibile', 404);
-                return;
+            $ruolo !== 'admin'
+        ) {
+            ResponseHelper::error('Dibattito non disponibile', 404);
+            return;
         }
         ResponseHelper::json($dibattito, 200);
     }
@@ -45,14 +46,14 @@ class DebateController {
             return;
         }
         $idUtente = $_SESSION['utente']['idutente'];
-        $dibattiti = $this->repository->getAll(['in_attesa'], $idUtente); 
+        $dibattiti = $this->repository->getAll(['in_attesa'], $idUtente);
         ResponseHelper::json($dibattiti, 200);
     }
 
     public function changeState($id) {
         if (!AccessHelper::requireRole(['admin'])) {
             return;
-        }        
+        }
 
         $idUtente = $_SESSION['utente']['idutente'];
         $data = json_decode(file_get_contents('php://input'), true);
@@ -65,7 +66,7 @@ class DebateController {
         if ($dibattito === null) {
             ResponseHelper::error('Dibattito non esistente', 404);
             return;
-        } 
+        }
         if ($dibattito['statodibattito'] !== 'in_attesa') {
             ResponseHelper::error('Dibattito già valutato', 409);
             return;
@@ -84,8 +85,8 @@ class DebateController {
         $tipo = $data['tipodibattito'] ?? null;
         $posti = $data['postidibattito'] ?? null;
         $corsi = $data['corsi'] ?? null;
-    
-        if (!is_string($titolo) || trim($titolo) === '' || mb_strlen($titolo) > 100 || 
+
+        if (!is_string($titolo) || trim($titolo) === '' || mb_strlen($titolo) > 100 ||
             !is_string($descrizione) || trim($descrizione) === '' ||
             !is_string($tema) || trim($tema) === '' || mb_strlen(trim($tema)) < 10 || mb_strlen($tema) > 255 ||
             !is_string($dataOra) ||
@@ -154,7 +155,7 @@ class DebateController {
             ResponseHelper::error('Dibattito non aggiornabile', 409);
             return;
         }
-        
+
         $data = json_decode(file_get_contents('php://input'), true);
         $titolo = $data['titolodibattito'] ?? null;
         $descrizione = $data['descrizionedibattito'] ?? null;
@@ -179,7 +180,7 @@ class DebateController {
         if ($dibattito === null) {
             ResponseHelper::error('Dibattito non esistente', 404);
             return;
-        }  
+        }
         $this->repository->setState($id, 'cancellato');
         http_response_code(204);
     }

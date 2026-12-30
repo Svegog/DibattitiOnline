@@ -7,6 +7,6 @@ class ResponseHelper {
     }
 
     public static function error($message, $status) {
-        self::json(array('errore' => $message), $status);
+        self::json(['errore' => $message], $status);
     }
 }

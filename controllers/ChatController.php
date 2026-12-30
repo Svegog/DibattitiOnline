@@ -17,7 +17,7 @@ class ChatController {
         if (!AccessHelper::requireLogin()) {
             return;
         }
-        
+
         $data = json_decode(file_get_contents('php://input'), true);
 
         $posizione = $data['posizione'] ?? null;
@@ -31,9 +31,9 @@ class ChatController {
             ResponseHelper::error('Dati inviati errati', 400);
             return;
         } else if ($tema !== null) {
-            // uso di mb_strlen perchè multibyte, conta i caratteri e non i singoli 
+            // uso di mb_strlen perchè multibyte, conta i caratteri e non i singoli
             // byte che nelle lettere accentate darebbe errore
-            if (!is_string($tema) || trim($tema) === '' || 
+            if (!is_string($tema) || trim($tema) === '' ||
                 mb_strlen($tema) < 10 || mb_strlen($tema) > 255) {
                 ResponseHelper::error('Tema errato o non presente', 400);
                 return;
@@ -48,7 +48,7 @@ class ChatController {
                 ResponseHelper::error('Dibattito non è un numero intero', 400);
                 return;
             }
-            $idUtente = $_SESSION['idUtente']['idutente'];
+            $idUtente = $_SESSION['utente']['idutente'];
             $datiDibattito = $this->debates->getById($dibattito, $idUtente);
             if ($datiDibattito === null) {
                 ResponseHelper::error('Dibattito non presente', 404);
@@ -77,9 +77,9 @@ class ChatController {
     }
 
     private function systemPrompt($tema, $posizione) {
-        $sostituzione = $posizione == 'favore' ? "a favore" : "contro";
+        $sostituzione = $posizione == 'favore' ? 'a favore' : 'contro';
         return str_replace(
-            ["{tema}", "{posizione}"],
+            ['{tema}', '{posizione}'],
             [$tema, $sostituzione],
             CHAT_SYSTEM_PROMPT
         );

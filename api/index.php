@@ -7,8 +7,8 @@ error_reporting(E_ALL);
 session_start();
 require_once __DIR__ . '/../config/chat.php';
 require_once __DIR__ . '/../config/config.php';
-foreach (["helpers", "repositories", "controllers"] as $direc) {
-    foreach (glob(__DIR__ . "/../" . $direc . "/*.php") as $file) {
+foreach (['helpers', 'repositories', 'controllers'] as $direc) {
+    foreach (glob(__DIR__ . '/../' . $direc . '/*.php') as $file) {
         require_once $file;
     }
 }
@@ -68,7 +68,7 @@ try {
 
 } catch (mysqli_sql_exception $e) {
     // Gli errori di vincolo sono tipicamente dovuti a ID autore/categoria inesistenti.
-    if (in_array($e->getCode(), array(1452, 1062), true)) {
+    if (in_array($e->getCode(), [1452, 1062], true)) {
         ResponseHelper::error('Riferimento a una sede, un corso o un dibattito non valido', 400);
     } else {
         ResponseHelper::error('Errore del database: ' . $e->getMessage(), 500);  // errore specifico che sarebbe da togliere in produzione

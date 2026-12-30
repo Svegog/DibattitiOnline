@@ -22,10 +22,10 @@ class UserController {
         if ($data === null) {
             ResponseHelper::error('Risorsa inviata non presente', 400);
             return;
-        } 
+        }
         $ruolo = $data['ruolo'] ?? null;
         $attivo = $data['attivo'] ?? null;
-        if (!in_array($ruolo, ['organizzatore', 'partecipante', 'admin'], true) || 
+        if (!in_array($ruolo, ['organizzatore', 'partecipante', 'admin'], true) ||
             !in_array($attivo, [0, 1], true)
         ) {
             ResponseHelper::error('Dati inviati non corretti', 400);
@@ -33,9 +33,7 @@ class UserController {
         }
 
         if ($_SESSION['utente']['idutente'] === $id) {
-            ResponseHelper::error('Modificare il proprio stato di admin è 
-                proibito per motivi di entropia! (Errore reale: Impossibile 
-                modificare il proprio stato di admin)', 409);
+            ResponseHelper::error('Modificare il proprio stato di admin è proibito per motivi di entropia! (Errore reale: Impossibile modificare il proprio stato di admin)', 409);
             return;
         }
 

@@ -10,16 +10,16 @@ class EnrollmentController {
         if (!AccessHelper::requireLogin()) {
             return;
         }
-        
+
         $data = json_decode(file_get_contents('php://input'), true);
         $schieramento = $data['schieramento'] ?? null;
         if (!in_array($schieramento, ['pro', 'contro'], true)) {
             ResponseHelper::error('Valore di schieramento non valido', 400);
             return;
         }
-        
-        $idUtente = $_SESSION['idUtente']['idutente'];
-        $corso = $_SESSION['idUtente']['corso'];
+
+        $idUtente = $_SESSION['utente']['idutente'];
+        $corso = $_SESSION['utente']['corso'];
 
         $dibattito = $this->repository->getUsefulData($idDibattito);
         if ($dibattito === null) {
@@ -36,10 +36,10 @@ class EnrollmentController {
         }
 
         $iscrizioni = $this->repository->countBySide($idDibattito);
-        if ($iscrizioni[$schieramento] >= $dibattito['postidibattito']/2) {
+        if ($iscrizioni[$schieramento] >= $dibattito['postidibattito'] / 2) {
             ResponseHelper::error('Posti non disponibili per lo schieramento scelto', 409);
             return;
-        } else if ($dibattito['tipodibattito'] === 'specifico' && 
+        } else if ($dibattito['tipodibattito'] === 'specifico' &&
             ($corso === null || !$this->repository->isCourseAllowed($idDibattito, $corso))) {
             ResponseHelper::error('Corso di laurea non ammesso al dibattito o non inserito', 403);
             return;
@@ -52,7 +52,7 @@ class EnrollmentController {
         }
         ResponseHelper::json([
             'dibattito' => $idDibattito,
-            'idUtente' => $idUtente,
+            'utente' => $idUtente,
             'schieramento' => $schieramento
         ], 201);
     }
@@ -61,8 +61,8 @@ class EnrollmentController {
         if (!AccessHelper::requireLogin()) {
             return;
         }
-        
-        $idUtente = $_SESSION['idUtente']['idutente'];
+
+        $idUtente = $_SESSION['utente']['idutente'];
 
         $dibattito = $this->repository->getUsefulData($idDibattito);
         if ($dibattito === null) {

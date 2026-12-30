@@ -9,19 +9,20 @@ class AuthController {
 
     public function login() {
         $data = json_decode(file_get_contents('php://input'), true);
-        if (!is_string($data['email'] ?? NULL) || 
-        !is_string($data['password'] ?? NULL)) {
-            ResponseHelper::error("Credenziali non valide", 400);
+        if (!is_string($data['email'] ?? null) ||
+            !is_string($data['password'] ?? null)
+        ) {
+            ResponseHelper::error('Credenziali non valide', 400);
             return;
         }
-        $utente = $this->repository->authenticate($data["email"], $data["password"]);
+        $utente = $this->repository->authenticate($data['email'], $data['password']);
         if (!$utente) {
-            ResponseHelper::error("Credenziali non valide", 401);
+            ResponseHelper::error('Credenziali non valide', 401);
             return;
         }
-        
+
         session_regenerate_id(true);
-        $_SESSION["utente"] = $utente;
+        $_SESSION['utente'] = $utente;
         ResponseHelper::json($utente, 200);
     }
 

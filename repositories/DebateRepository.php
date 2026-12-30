@@ -70,7 +70,7 @@ class DebateRepository {
         $iscrizioni = $query->get_result()->fetch_all(MYSQLI_ASSOC);
         $query->close();
 
-        return array('organizzati' => $organizzati, 'iscrizioni' => $iscrizioni);
+        return ['organizzati' => $organizzati, 'iscrizioni' => $iscrizioni];
     }
 
     private function replaceCourses($id, $corsi) {
@@ -90,8 +90,16 @@ class DebateRepository {
     public function create($data) {
         $this->db->begin_transaction();
         try {
-            $query = $this->db->prepare("INSERT INTO dibattito (titolodibattito, descrizionedibattito, temadibattito, datadibattito, sede, tipodibattito, postidibattito, statodibattito, organizzatore) VALUES (?, ?, ?, ?, ?, ?, ?, 'in_attesa', ?)");
-            $query->bind_param('ssssisii', $data['titolodibattito'], $data['descrizionedibattito'], $data['temadibattito'], $data['datadibattito'], $data['sede'], $data['tipodibattito'], $data['postidibattito'], $data['organizzatore']);
+            $query = $this->db->prepare(
+                "INSERT INTO dibattito (titolodibattito, descrizionedibattito, temadibattito, datadibattito,
+                                        sede, tipodibattito, postidibattito, statodibattito, organizzatore)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 'in_attesa', ?)");
+            $query->bind_param(
+                'ssssisii',
+                $data['titolodibattito'], $data['descrizionedibattito'], $data['temadibattito'],
+                $data['datadibattito'], $data['sede'], $data['tipodibattito'],
+                $data['postidibattito'], $data['organizzatore']
+            );
             $query->execute();
             $id = $this->db->insert_id;
             $query->close();
@@ -105,7 +113,10 @@ class DebateRepository {
     }
 
     public function update($id, $data) {
-        $query = $this->db->prepare("UPDATE dibattito SET titolodibattito = ?, descrizionedibattito = ?, statodibattito = 'in_attesa' WHERE iddibattito = ?");
+        $query = $this->db->prepare(
+            "UPDATE dibattito
+            SET titolodibattito = ?, descrizionedibattito = ?, statodibattito = 'in_attesa'
+            WHERE iddibattito = ?");
         $query->bind_param('ssi', $data['titolodibattito'], $data['descrizionedibattito'], $id);
         $query->execute();
         $query->close();

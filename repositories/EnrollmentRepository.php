@@ -15,8 +15,8 @@ class EnrollmentRepository {
     }
 
     public function countBySide($idDibattito) {
-        $query = $this->db->prepare('SELECT schieramento, COUNT(schieramento) AS numeroPerSchieramento 
-            FROM iscrizione 
+        $query = $this->db->prepare('SELECT schieramento, COUNT(schieramento) AS numeroPerSchieramento
+            FROM iscrizione
             WHERE dibattito = ?
             GROUP BY schieramento');
         $query->bind_param('i', $idDibattito);
@@ -32,7 +32,7 @@ class EnrollmentRepository {
                 $contro = $riga['numeroPerSchieramento'];
             }
         }
-        return array('pro' => $pro, 'contro' => $contro);
+        return ['pro' => $pro, 'contro' => $contro];
     }
 
     public function create($idDibattito, $idUtente, $schieramento) {
@@ -49,8 +49,8 @@ class EnrollmentRepository {
     }
 
     public function getUsefulData($idDibattito) {
-        $query = $this->db->prepare('SELECT tipodibattito, postidibattito, statodibattito 
-            FROM dibattito 
+        $query = $this->db->prepare('SELECT tipodibattito, postidibattito, statodibattito
+            FROM dibattito
             WHERE iddibattito = ?'
         );
         $query->bind_param('i', $idDibattito);

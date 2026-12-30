@@ -1,7 +1,7 @@
 <?php
 class AccessHelper {
     public static function requireLogin() {
-        if (!isset($_SESSION["utente"])) {
+        if (!isset($_SESSION['utente'])) {
             ResponseHelper::error('Devi effettuare il login', 401);
             return false;
         }

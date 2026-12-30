@@ -24,14 +24,17 @@ class UserRepository {
     }
 
     public function getAll() {
-        $result = $this->db->query('SELECT idutente, email, nome, cognome, matricola, corso, ruolo, attivo FROM utente ORDER BY nome');
+        $result = $this->db->query(
+            'SELECT idutente, email, nome, cognome, matricola, corso, ruolo, attivo
+            FROM utente
+            ORDER BY nome');
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
     public function getById($id) {
         $query = $this->db->prepare(
-            'SELECT email, nome, cognome, matricola, corso, ruolo 
-            FROM utente  
+            'SELECT email, nome, cognome, matricola, corso, ruolo
+            FROM utente
             WHERE idutente = ?');
         $query->bind_param('i', $id);
         $query->execute();
@@ -43,7 +46,7 @@ class UserRepository {
             'UPDATE utente
             SET ruolo = ?, attivo = ?
             WHERE idutente = ?');
-        $query->bind_param("sii", $data['ruolo'], $data['attivo'], $id);
+        $query->bind_param('sii', $data['ruolo'], $data['attivo'], $id);
         $query->execute();
     }
 }
