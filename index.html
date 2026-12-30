@@ -20,7 +20,7 @@
                 <div>
                     <button type="button">Tema Scuro</button> <!-- TODO: implementare il @click -->
                     <router-link v-if="!auth.utente" to="/login">Accedi</router-link>
-                    <button v-else type="button" @click="logout">Logout</button>
+                    <button v-else type="button" @click="esci">Logout</button>
                 </div>
             </header>
 
