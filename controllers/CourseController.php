@@ -7,6 +7,11 @@ class CourseController {
     }
 
     public function index() {
-        ResponseHelper::error('Non implementato', 501);
+        $data = $this->repository->getAll();
+        if ($data === null) {
+            ResponseHelper::error('Corsi non disponibili', 404);
+            return;
+        }
+        ResponseHelper::json($data, 200);
     }
 }

@@ -45,10 +45,5 @@ class UserRepository {
             WHERE idutente = ?');
         $query->bind_param("sii", $data['ruolo'], $data['attivo'], $id);
         $query->execute();
-        // return $query->affected_rows ? vediamo dopo 
-        // ricordare in UserController::update:
-        // controllo di valori di ruolo
-        // controllo di valori di attivo
-        // controllo di utente presente con affected rows
     }
 }
