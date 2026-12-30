@@ -41,7 +41,7 @@ class ChatController {
                 return;
             }
             $tema = trim($tema);
-            if (strlen($tema) < 10) {
+            if (mb_strlen($tema) < 10) {
                 ResponseHelper::error('Spazi inattesi nel tema', 400);
                 return;
             }
@@ -115,6 +115,35 @@ class ChatController {
     } // realizzata con ricerca online e aiuto AI
 
     public function sendMessage() {
-        ResponseHelper::error('Non implementato', 501);
+        if (!isset($_SESSION["utente"])) {
+            ResponseHelper::error('Devi effettuare il login', 401);
+            return;
+        }
+        if (!isset($_SESSION['chat'])) {
+            ResponseHelper::error('Nessuna chat aperta trovata', 409);
+            return;
+        }
+
+        $data = json_decode(file_get_contents('php://input'), true);
+        $testo = $data['testo'] ?? null;
+        if (!is_string($testo) || trim($testo) === '' || mb_strlen($testo) > 1000) {
+            ResponseHelper::error('Testo della chat non valido', 400);
+            return;
+        }
+        $testo = trim($testo);
+        $chat = $_SESSION['chat'] ?? null;
+        $domanda = [['role' => 'system', 'content' => $this->systemPrompt($chat['tema'], $chat['posizione'])]];
+        foreach ($chat['messaggi'] as $mes) {
+            $domanda[] = ['role' => $mes['ruolo'], 'content' => $mes['testo']];
+        }
+        $domanda[] = ['role' => 'user', 'content' => $testo];
+        $risposta = $this->callOpenRouter($domanda);
+        if ($risposta === null) {
+            ResponseHelper::error('Errore OpenRouter', 502);
+            return;
+        }
+        $_SESSION['chat']['messaggi'][] = ['ruolo' => 'user', 'testo' => $testo];
+        $_SESSION['chat']['messaggi'][] = ['ruolo' => 'assistant', 'testo' => $risposta];
+        ResponseHelper::json(['ruolo' => 'assistant', 'testo' => $risposta]);
     }
 }
