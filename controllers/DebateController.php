@@ -121,14 +121,49 @@ class DebateController {
     }
 
     public function store() {
-        // TODO: solo organizzatore, stato iniziale in attesa (il tema lo valuta l'admin)
-        ResponseHelper::error('Non implementato', 501);
+        if (!AccessHelper::requireRole(['organizzatore'])) {
+            return;
+        }
+
+        $data = $this->readBody();
+        if ($data === null) {
+            return;
+        }
+        $data['organizzatore'] = $_SESSION['utente']['idutente'];
+        $id = $this->repository->create($data);
+        ResponseHelper::json(['iddibattito' => $id], 201);
     }
 
     public function update($id) {
-        // TODO: solo l'organizzatore del dibattito (403 se non e' il proprietario)
-        // TODO: solo titolo e descrizione (non il tema), poi torna in attesa di approvazione
-        ResponseHelper::error('Non implementato', 501);
+        if (!AccessHelper::requireRole(['organizzatore'])) {
+            return;
+        }
+
+        $oldData = $this->repository->getById($id);
+        if ($oldData === null) {
+            ResponseHelper::error('Dibattito non trovato', 404);
+            return;
+        } else if ($_SESSION['utente']['idutente'] !== $oldData['idorganizzatore']) {
+            ResponseHelper::error('Utente non autorizzato', 403);
+            return;
+        } else if (in_array($oldData['statodibattito'], ['aperto', 'completo', 'concluso', 'cancellato'])) {
+            ResponseHelper::error('Dibattito non aggiornabile', 409);
+            return;
+        }
+        
+        $data = json_decode(file_get_contents('php://input'), true);
+        $titolo = $data['titolodibattito'] ?? null;
+        $descrizione = $data['descrizionedibattito'] ?? null;
+        if (!is_string($titolo) || trim($titolo) === '' || mb_strlen($titolo) > 100 ||
+            !is_string($descrizione) || trim($descrizione) === ''
+        ) {
+            ResponseHelper::error('Valori inseriti dopo modifica non validi', 400);
+            return;
+        }
+        $oldData['titolodibattito'] = trim($titolo);
+        $oldData['descrizionedibattito'] = trim($descrizione);
+        $this->repository->update($id, $oldData);
+        http_response_code(204);
     }
 
     public function destroy($id) {
