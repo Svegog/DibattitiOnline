@@ -45,12 +45,12 @@ export function adattaDibattito(d) {
         descrizione: d.descrizionedibattito,
         tema: d.temadibattito,
         tipo: d.tipodibattito,
-        corsi: d.corsi ? d.corsi.split(',') : [],
+        corsi: d.corsi ? d.corsi.split(', ') : [],
         dataISO: d.datadibattito.replace(' ', 'T'),
         sede: d.nomesede,
         posti: Number(d.postidibattito),
-        nIscrittiPro: Number(d.nIscrittiPro),
-        nIscrittiContro: Number(d.nIscrittiContro),
+        nIscrittiPro: Number(d.iscrittipro),
+        nIscrittiContro: Number(d.iscritticontro),
         stato: d.statodibattito,
         organizzatore: d.organizzatore
     };
