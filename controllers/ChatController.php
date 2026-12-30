@@ -21,6 +21,47 @@ class ChatController {
         }
         
         $data = json_decode(file_get_contents('php://input'), true);
+
+        $posizione = $data['posizione'] ?? null;
+        if (!in_array($posizione, ['favore', 'contro'], true)) {
+            ResponseHelper::error('Posizione non valida', 400);
+            return;
+        }
+        $tema = $data['tema'] ?? null;
+        $dibattito = $data['dibattito'] ?? null;
+        if (($tema !== null && $dibattito !== null) || ($tema === null && $dibattito === null)) {
+            ResponseHelper::error('Dati inviati errati', 400);
+            return;
+        } else if ($tema !== null) {
+            // uso di mb_strlen perchè multibyte, conta i caratteri e non i singoli 
+            // byte che nelle lettere accentate darebbe errore
+            if (!is_string($tema) || trim($tema) === '' || 
+                mb_strlen($tema) < 10 || mb_strlen($tema) > 70) {
+                ResponseHelper::error('Tema errato o non presente', 400);
+                return;
+            }
+            $tema = trim($tema);
+        } else if ($dibattito !== null) {
+            if (!is_int($dibattito)) {
+                ResponseHelper::error('Dibattito non è un numero intero', 400);
+                return;
+            }
+            $utente = $_SESSION['utente']['idutente'];
+            $value = $this->debates->getById($dibattito, $utente);
+            if ($value === null) {
+                ResponseHelper::error('Dibattito non presente', 404);
+                return;
+            }
+            if ($value['schieramento'] === null && $value['idutente'] !== $utente) {
+                ResponseHelper::error('Utente non iscritto al dibattito o non proprietario', 403);
+            }
+            $tema = $value['posizione'];
+        }
+        $_SESSION['chat'] = [
+            'tema' => $tema,
+            'posizione' => $posizione,
+            'messaggi' => []
+        ];
         ResponseHelper::json($_SESSION['chat'], 201);
     }
 
