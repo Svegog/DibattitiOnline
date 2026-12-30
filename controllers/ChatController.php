@@ -7,16 +7,14 @@ class ChatController {
     }
 
     public function show() {
-        if (!isset($_SESSION["utente"])) {
-            ResponseHelper::error('Devi effettuare il login', 401);
+        if (!AccessHelper::requireLogin()) {
             return;
         }
         ResponseHelper::json($_SESSION['chat'] ?? null);
     }
 
     public function store() {
-        if (!isset($_SESSION["utente"])) {
-            ResponseHelper::error('Devi effettuare il login', 401);
+        if (!AccessHelper::requireLogin()) {
             return;
         }
         
@@ -71,8 +69,7 @@ class ChatController {
     }
 
     public function destroy() {
-        if (!isset($_SESSION["utente"])) {
-            ResponseHelper::error('Devi effettuare il login', 401);
+        if (!AccessHelper::requireLogin()) {
             return;
         }
         unset($_SESSION['chat']);
@@ -115,8 +112,7 @@ class ChatController {
     } // realizzata con ricerca online e aiuto AI
 
     public function sendMessage() {
-        if (!isset($_SESSION["utente"])) {
-            ResponseHelper::error('Devi effettuare il login', 401);
+        if (!AccessHelper::requireLogin()) {
             return;
         }
         if (!isset($_SESSION['chat'])) {
