@@ -46,17 +46,45 @@ class EnrollmentController {
             }
         }
         $this->repository->create($idDibattito, $utente, $schieramento);
+        $iscrizioni = $this->repository->countBySide($idDibattito);
+        $totale = $iscrizioni['pro'] + $iscrizioni['contro'];
+        if ($totale === $dataCourse['postidibattito']) {
+            $this->repository->setState($idDibattito, 'completo');
+        }
         ResponseHelper::json([
             'dibattito' => $idDibattito,
             'utente' => $utente,
             'schieramento' => $schieramento
         ], 201);
-
     }
 
     public function destroy($idDibattito) {
         if (!AccessHelper::requireLogin()) {
             return;
         }
+        
+        $utente = $_SESSION['utente']['idutente'];
+
+        $dataCourse = $this->repository->getUsefulData($idDibattito);
+        if ($dataCourse === null) {
+            ResponseHelper::error('Dibattito non esistente', 404);
+            return;
+        }
+        if (!$this->repository->exists($idDibattito, $utente)) {
+            ResponseHelper::error('Utente non iscritto al dibattito', 403);
+            return;
+        }
+        if (!in_array($dataCourse['statodibattito'], ['aperto', 'completo'])) {
+            ResponseHelper::error('Dibattito non accessibile', 409);
+            return;
+        }
+
+        $iscrizioni = $this->repository->countBySide($idDibattito);
+        $totale = $iscrizioni['pro'] + $iscrizioni['contro'];
+        $this->repository->delete($idDibattito, $utente);
+        if ($totale === $dataCourse['postidibattito']) {
+            $this->repository->setState($idDibattito, 'aperto');
+        }
+        http_response_code(204);
     }
 }

@@ -40,7 +40,6 @@ class EnrollmentRepository {
             VALUES (?, ?, ?)');
         $query->bind_param('iis', $idDibattito, $idUtente, $schieramento);
         $query->execute();
-        // aggiungere qualcosa? magari affect_rows? da vedere
     }
 
     public function delete($idDibattito, $idUtente) {
@@ -67,5 +66,12 @@ class EnrollmentRepository {
         $query->execute();
         $result = $query->get_result()->fetch_assoc();
         return !empty($result);
+    }
+
+    public function setState($idDibattito, $stato) {
+        $query = $this->db->prepare('UPDATE dibattito SET statodibattito = ? WHERE iddibattito = ?');
+        $query->bind_param('si', $stato, $idDibattito);
+        $query->execute();
+        $query->close();
     }
 }
